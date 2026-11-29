@@ -46,7 +46,9 @@ test('CP-NF-01 y CP-SEG-09 · Mi día carga en menos de 1.5 s en 4G y sin tercer
   test.info().annotations.push({ type: 'LCP', description: `${Math.round(lcp)} ms` });
   console.log(`LCP de Mi día (4G, CPU 4×, caché vacía): ${Math.round(lcp)} ms`);
 
-  // CP-SEG-09: ninguna petición fuera del propio origen (RNF-06).
+  // CP-SEG-09: ninguna petición fuera del propio origen (RNF-06). El CI corre con el chat
+  // apagado (firebase.habilitado = false), como el servidor sin claves: con el chat activo,
+  // Firebase conecta con Google por decisión del ADR-011 y eso queda fuera de esta prueba.
   expect([...origenes]).toEqual([new URL(info.project.use.baseURL ?? '').origin]);
   expect(lcp).toBeLessThan(LCP_MAXIMO_MS);
   await contexto.close();

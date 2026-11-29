@@ -10,7 +10,7 @@
 | Formato | JSON UTF-8. Nombres de campo en `snake_case` |
 | Fechas | `YYYY-MM-DD`; fecha-hora ISO 8601 con offset (`2026-11-22T18:30:00-07:00`); horas `HH:MM` |
 | Autenticación | Cookie de sesión `tf_sesion` (ADR-003) |
-| CSRF | Header `X-CSRF-TOKEN` en `POST`, `PUT`, `PATCH`, `DELETE`. El token se obtiene con `GET /csrf` y se renueva con cada respuesta en el header `X-CSRF-TOKEN`, incluidas las de error (todas las de `/api/*` salvo `/salud`) |
+| CSRF | Header `X-CSRF-TOKEN` en `POST`, `PUT`, `PATCH`, `DELETE`. El token se obtiene con `GET /csrf`, es uno por sesión (se renueva al iniciar sesión, entrar a modo padre y cerrar sesión) y viaja en el header `X-CSRF-TOKEN` de todas las respuestas de `/api/*` salvo `/salud`, incluidas las de error |
 | Éxito | `200` con el recurso, `201` al crear, `204` sin cuerpo |
 | Error | `{ "error": { "codigo": "PIN_INCORRECTO", "mensaje": "…", "campos": { "titulo": "…" } } }` |
 | Paginación | `?pagina=1&por_pagina=20` → `{ "datos": [...], "meta": { "pagina", "por_pagina", "total" } }` |

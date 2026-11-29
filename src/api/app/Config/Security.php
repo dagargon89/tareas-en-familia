@@ -72,8 +72,14 @@ class Security extends BaseConfig
      * --------------------------------------------------------------------------
      *
      * Regenerate CSRF Token on every submission.
+     *
+     * Un token por sesión (no por petición): la SPA hace peticiones mutantes
+     * en paralelo (p. ej. POST /chat/token al montar cada pantalla, ADR-011) y
+     * regenerar en cada una dejaba viejo el token de la siguiente (403 CSRF).
+     * El token sigue siendo secreto por sesión y se renueva al iniciar sesión,
+     * al entrar a modo padre y al cerrar sesión (regeneración del id de sesión).
      */
-    public bool $regenerate = true;
+    public bool $regenerate = false;
 
     /**
      * --------------------------------------------------------------------------

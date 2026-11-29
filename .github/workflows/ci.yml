@@ -114,7 +114,8 @@ jobs:
           sed -e 's/^database.default.username =.*/database.default.username = tareas/' \
               -e 's/^database.default.password =.*/database.default.password = tareas_local/' \
               -e 's/^database.default.port = .*/database.default.port = 3307/' \
-              -e "s/^encryption.key =.*/encryption.key = hex2bin:$(openssl rand -hex 32)/" env > .env
+              -e "s/^encryption.key =.*/encryption.key = hex2bin:$(openssl rand -hex 32)/" \
+              -e 's/^firebase.habilitado = .*/firebase.habilitado = false/' env > .env
           php spark tareas:migrar
           php spark db:seed DemoSeeder
       - name: Web y navegador

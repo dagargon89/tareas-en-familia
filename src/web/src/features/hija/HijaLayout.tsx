@@ -1,4 +1,4 @@
-import { CalendarDays, Gift, ListChecks, Medal, MessageCircle, Moon, MonitorSmartphone, Sun, SunMedium, Volume2, VolumeX } from 'lucide-react';
+import { CalendarDays, Gift, ListChecks, Medal, MessageCircle, Moon, MonitorSmartphone, Sun, SunMedium, Volume2, VolumeX, Users } from 'lucide-react';
 import { NavLink, Outlet, useMatch, useNavigate } from 'react-router';
 import type { NivelUx, PerfilPublico } from '../../api/ApiClient.ts';
 import { useNoLeidosChat } from '../../hooks/useNoLeidosChat.ts';
@@ -58,7 +58,8 @@ export function HijaLayoutVista({ perfil, onCambiar, onSonidos, onTema, noLeidos
         <span className={`flex size-12 shrink-0 items-center justify-center rounded-full ${FONDO_COLOR[perfil.color]}`}>
           <Avatar className="size-6" aria-hidden="true" />
         </span>
-        <span className="truncate text-titulo">{perfil.apodo}</span>
+        {/* El nombre conserva su espacio en celular (CP-009): no se encoge a 0 frente a los botones. */}
+        <span className="min-w-[3.5rem] truncate text-titulo">{perfil.apodo}</span>
         <div className="ml-auto flex items-center gap-1">
           <NavLink
             to="/chat"
@@ -90,8 +91,16 @@ export function HijaLayoutVista({ perfil, onCambiar, onSonidos, onTema, noLeidos
             </button>
           )}
         </div>
-        <button type="button" onClick={onCambiar} className="min-h-11 shrink-0 rounded-boton px-3 text-etiqueta text-indigo-700 hover:bg-lavanda-100 sm:px-4">
-          Cambiar de perfil
+        {/* En celular solo el ícono, para que el nombre de la hija siga visible. */}
+        <button
+          type="button"
+          onClick={onCambiar}
+          aria-label="Cambiar de perfil"
+          title="Cambiar de perfil"
+          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-boton px-2 text-etiqueta text-indigo-700 hover:bg-lavanda-100 sm:px-4"
+        >
+          <Users className="size-5 sm:hidden" aria-hidden="true" />
+          <span className="hidden sm:inline">Cambiar de perfil</span>
         </button>
       </header>
       <main id="contenido-principal" className={`mx-auto w-full flex-1 px-4 pt-4 pb-32 sm:px-8 ${amplia ? 'max-w-3xl lg:max-w-6xl' : 'max-w-3xl'}`}>

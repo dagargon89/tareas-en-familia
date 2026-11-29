@@ -44,15 +44,23 @@ final class CsrfTest extends CIUnitTestCase
         $this->assertSame('CSRF', json_decode($resultado->getJSON(), true)['error']['codigo']);
     }
 
-    public function testPostConElTokenDeGetCsrfPasaYRenuevaElToken(): void
+    public function testPostConElTokenDeGetCsrfPasaYElTokenSeConservaEnLaSesion(): void
     {
         $token = json_decode($this->get('api/v1/csrf')->getJSON(), true)['token'];
 
         $resultado = $this->withHeaders(['X-CSRF-TOKEN' => $token])->post('api/v1/prueba-csrf');
 
         $resultado->assertStatus(200);
-        $nuevo = $resultado->response()->getHeaderLine('X-CSRF-TOKEN');
-        $this->assertNotSame('', $nuevo);
-        $this->assertNotSame($token, $nuevo, 'El token se regenera tras una petición mutante.');
+        $vigente = $resultado->response()->getHeaderLine('X-CSRF-TOKEN');
+        $this->assertSame($token, $vigente, 'Token por sesión: sigue vigente tras una petición mutante.');
+    }
+
+    public function testDosPeticionesMutantesConElMismoTokenPasanAmbas(): void
+    {
+        // Antes, con regeneración por petición, la segunda recibía 403 CSRF.
+        $token = json_decode($this->get('api/v1/csrf')->getJSON(), true)['token'];
+
+        $this->withHeaders(['X-CSRF-TOKEN' => $token])->post('api/v1/prueba-csrf')->assertStatus(200);
+        $this->withHeaders(['X-CSRF-TOKEN' => $token])->post('api/v1/prueba-csrf')->assertStatus(200);
     }
 }

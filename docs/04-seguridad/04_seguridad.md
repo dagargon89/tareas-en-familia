@@ -23,7 +23,7 @@ Principio: **minimizar.** Si un dato no es indispensable para una función del S
 | A-03 | Una hija entra al perfil de su hermana | Interno | Bajo | PIN por perfil y bloqueo tras 5 intentos |
 | A-04 | Una hija se suma puntos manipulando peticiones | Interno | Medio | Puntos solo se acreditan en el servidor al aprobar (RN-03); la API ignora puntos enviados por el cliente |
 | A-05 | Robo de cookie por XSS | Externo | Alto | Cookie `HttpOnly`, CSP sin `unsafe-inline` para scripts, React sin `dangerouslySetInnerHTML` |
-| A-06 | CSRF desde otro sitio | Externo | Alto | Filter CSRF de CI4 + `SameSite=Lax` |
+| A-06 | CSRF desde otro sitio | Externo | Alto | Filter CSRF de CI4 (token por sesión en header `X-CSRF-TOKEN`; sin regenerar en cada petición para no romper peticiones en paralelo) + `SameSite=Lax` |
 | A-07 | Acceso directo a fotos por URL | Externo | Alto | Fotos fuera de `public_html`, servidas por controlador con verificación de dueña |
 | A-08 | Subida de archivo malicioso | Interno | Medio | Validación de MIME real (`finfo`), máximo 3 MB, re-codificación con GD, nombre aleatorio |
 | A-09 | Inyección SQL | Externo | Alto | Query Builder con binding; prohibido concatenar entradas en SQL |
