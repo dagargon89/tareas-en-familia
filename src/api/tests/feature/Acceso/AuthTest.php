@@ -181,19 +181,18 @@ final class AuthTest extends ApiTestCase
     }
 
     /**
-     * Las respuestas de error también renuevan el token: tras un 400 el cliente
-     * usa el `X-CSRF-TOKEN` recibido y la siguiente petición mutante pasa.
+     * Las respuestas de error también traen el token vigente (uno por sesión):
+     * tras un 400 el cliente usa el `X-CSRF-TOKEN` recibido y la siguiente
+     * petición mutante pasa.
      */
-    public function testRespuestaDeErrorTraeElTokenRenovado(): void
+    public function testRespuestaDeErrorTraeElTokenVigente(): void
     {
-        $anterior = csrf_hash();
-        $error    = $this->api('post', 'auth/login', ['email' => 'no-es-correo']);
+        $error = $this->api('post', 'auth/login', ['email' => 'no-es-correo']);
 
         $this->assertError($error, 400, 'VALIDACION');
-        $nuevo = $error->response()->getHeaderLine('X-CSRF-TOKEN');
-        $this->assertNotSame('', $nuevo);
-        $this->assertNotSame($anterior, $nuevo);
-        $this->assertSame(csrf_hash(), $nuevo);
+        $vigente = $error->response()->getHeaderLine('X-CSRF-TOKEN');
+        $this->assertNotSame('', $vigente);
+        $this->assertSame(csrf_hash(), $vigente);
     }
 
     public function testSaludNoLlevaTokenNiAbreSesion(): void
