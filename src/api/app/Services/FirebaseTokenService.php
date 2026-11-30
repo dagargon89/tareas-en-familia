@@ -127,7 +127,7 @@ final class FirebaseTokenService
         $exp   = $ahora + self::DURACION_SEGUNDOS;
 
         $usaEmulador = $this->config->emulador && ENVIRONMENT !== 'production';
-        $privateKey  = trim(str_replace('\n', "\n", $this->config->privateKey));
+        $privateKey  = self::normalizarLlave($this->config->privateKey);
         $clientEmail = trim($this->config->clientEmail);
 
         $claims = [
@@ -158,6 +158,23 @@ final class FirebaseTokenService
                 'firestoreEmulatorPort' => $usaEmulador ? $this->config->firestoreEmulatorPort : null,
             ],
         ];
+    }
+
+    /**
+     * Deja la llave del JSON de la cuenta de servicio en formato PEM.
+     *
+     * Se pega en el `.env` entre comillas y con `\n` literales. El DotEnv de CI4
+     * no reconoce `\n` dentro de comillas y entrega el valor con las comillas
+     * puestas, así que se quitan aquí antes de convertir los `\n` en saltos.
+     */
+    private static function normalizarLlave(string $valor): string
+    {
+        $valor = trim($valor);
+        if (strlen($valor) >= 2 && ($valor[0] === '"' || $valor[0] === "'") && str_ends_with($valor, $valor[0])) {
+            $valor = substr($valor, 1, -1);
+        }
+
+        return trim(str_replace('\\n', "\n", $valor));
     }
 
     /**

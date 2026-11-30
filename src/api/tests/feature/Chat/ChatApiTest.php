@@ -120,4 +120,32 @@ final class ChatApiTest extends ApiTestCase
         $verifico = openssl_verify($partes[0] . '.' . $partes[1], $firma, $publica, OPENSSL_ALGO_SHA256);
         $this->assertSame(1, $verifico);
     }
+
+    public function testLlaveDelEnvEntreComillasYConBarraNLiteralFirma(): void
+    {
+        $this->iniciarSesionDemo();
+        $this->entrarPerfil('Sol');
+
+        $recurso = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+        $this->assertNotFalse($recurso);
+        openssl_pkey_export($recurso, $privada);
+
+        // Así queda en .env tal como viene del JSON: una línea, entre comillas.
+        $linea = 'firebase.privateKey = "' . str_replace("\n", '\\n', trim($privada)) . '\\n"' . "\n";
+        $dir   = sys_get_temp_dir() . '/envllave' . bin2hex(random_bytes(4));
+        mkdir($dir);
+        file_put_contents($dir . '/.env', $linea);
+        $leido = (new \CodeIgniter\Config\DotEnv($dir))->parse()['firebase.privateKey'] ?? '';
+        unlink($dir . '/.env');
+        rmdir($dir);
+
+        $cfg              = new FirebaseConfig();
+        $cfg->habilitado  = true;
+        $cfg->emulador    = false;
+        $cfg->clientEmail = 'firebase-adminsdk@tareas-prod.iam.gserviceaccount.com';
+        $cfg->privateKey  = $leido;
+
+        $salida = (new FirebaseTokenService(new SesionService(), $cfg))->emitirToken();
+        $this->assertCount(3, explode('.', $salida['token']));
+    }
 }
